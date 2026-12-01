@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Alien Office</title>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="floor">
+    <canvas id="f" width="480" height="270" aria-label="Office floor"></canvas>
+    <form id="sendf"><input id="msg" autocomplete="off" placeholder="Message the selected agent"><button>Send</button></form>
+  </section>
+  <aside>
+    <div id="roster"></div>
+    <form id="addf">
+      <input id="an" placeholder="Name" required>
+      <input id="ac" placeholder="Command, e.g. codex" value="claude" required>
+      <select id="acol"><option>blue</option><option>red</option><option>gray</option><option>black</option><option>green</option></select>
+      <button>Add agent</button>
+    </form>
+    <div id="terms"></div>
+  </aside>
+</div>
+<script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

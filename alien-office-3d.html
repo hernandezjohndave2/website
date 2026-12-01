@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alien Office · 3D simulation</title>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#14121f;--panel:#1d1a2e;--panel-2:#191727;--line:#342f4b;--ink:#ece9f7;--muted:#9a94b5;--purple:#8f78ff;--green:#65dc94;--amber:#ffe066}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+    body{padding:14px}
+    button{font:inherit;color:inherit}
+    .app{max-width:1320px;margin:0 auto}
+    .topbar{height:38px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:14px;padding:0 2px 10px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em}
+    .brand-mark{width:10px;height:10px;background:var(--green);box-shadow:0 0 14px #65dc9470;border-radius:2px;transform:rotate(45deg)}
+    .top-meta{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+    .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:8px 0 16px}
+    .eyebrow{color:var(--purple);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:7px}
+    h1{font-size:clamp(28px,4vw,40px);line-height:1;margin:0 0 9px;letter-spacing:-.035em}
+    .intro p{max-width:680px;margin:0;color:var(--muted);font-size:13px}
+    .toolbar{display:flex;gap:7px;flex-shrink:0}
+    .tool-btn{border:1px solid var(--line);background:var(--panel);padding:8px 11px;border-radius:6px;cursor:pointer;font-size:12px}
+    .tool-btn:hover,.tool-btn:focus-visible{border-color:var(--purple);outline:none}
+    .tool-btn.primary{background:var(--purple);border-color:var(--purple);color:#120d2b;font-weight:700}
+    .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid #544979;border-radius:999px;color:#c8baff;font-size:11px;white-space:nowrap}
+    .badge i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #65dc9470}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:12px;align-items:stretch}
+    .panel{border:1px solid var(--line);background:var(--panel-2);border-radius:9px;overflow:hidden}
+    .panel-head{height:43px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid var(--line);background:#191727;color:#e4e0f3;font-size:12px;font-weight:600}
+    .panel-head small{font-size:10px;font-weight:400;color:var(--muted)}
+    #viewport{height:510px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#24243c 0,#171626 68%,#14121f 100%)}
+    #viewport canvas{width:100%;height:100%;display:block;touch-action:none}
+    .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#14121f}
+    .load-note{position:absolute;left:12px;bottom:10px;color:#a7a1bd;background:#14121fce;border:1px solid #342f4b;border-radius:5px;padding:6px 8px;font-size:10px;pointer-events:none}
+    .scene-hint{position:absolute;right:12px;bottom:10px;color:#a7a1bd;background:#14121fce;border:1px solid #342f4b;border-radius:5px;padding:6px 8px;font-size:10px;pointer-events:none}
+    aside{display:flex;flex-direction:column;gap:12px;min-height:0}
+    #roster{padding:8px;display:grid;gap:5px}
+    .agent-row{width:100%;display:grid;grid-template-columns:11px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;border:1px solid transparent;border-radius:6px;background:#1d1a2e;text-align:left;cursor:pointer;min-height:42px}
+    .agent-row:hover{background:#242039}
+    .agent-row[aria-pressed="true"]{border-color:var(--purple);background:#242039;box-shadow:inset 0 0 0 1px #8f78ff20}
+    .agent-dot{width:10px;height:10px;border-radius:3px;box-shadow:0 0 9px color-mix(in srgb,var(--agent-color),transparent 55%);background:var(--agent-color)}
+    .agent-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .agent-role{display:block;color:var(--muted);font-size:10px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .agent-state{color:#bcb5d1;font-size:10px;text-transform:lowercase;white-space:nowrap}
+    .details{padding:13px}
+    .detail-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:650}
+    .detail-role{font-size:11px;color:var(--muted);margin-top:3px}
+    .detail-chip{padding:3px 7px;border-radius:999px;background:#25213a;color:#cdbfff;font-size:10px}
+    .console{margin-top:12px;padding:11px;border:1px solid #302b43;border-radius:6px;background:#0e1118;color:#bcc7d7;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:105px}
+    .console .prompt{color:#65dc94}
+    .console .muted{color:#8d91a1}
+    .bottom-note{margin:11px 2px 0;color:var(--muted);font-size:11px}
+    @media(max-width:760px){body{padding:10px}.intro{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.layout{grid-template-columns:1fr}.layout aside{display:grid;grid-template-columns:1fr}.panel-head{height:41px}#viewport{height:390px}.top-meta{display:none}}
+    @media(max-width:380px){.tool-btn{padding:7px 8px;font-size:11px}#viewport{height:330px}.agent-row{padding:8px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span><span>Alien Office</span></div>
+      <div class="top-meta">3D floor simulation</div>
+    </header>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Agent floor / browser preview</div>
+        <h1>Alien Office</h1>
+        <p>A 3D take on the ZIP project: agents work at desks, wander to the printer or coffee, and send a report back to Memeguel. Drag to orbit; click an agent to inspect it.</p>
+      </div>
+      <div class="toolbar">
+        <span class="badge"><i></i> Simulation only</span>
+        <button class="tool-btn" id="pauseBtn" type="button">Pause</button>
+        <button class="tool-btn primary" id="resetBtn" type="button">Reset view</button>
+      </div>
+    </section>
+    <main class="layout">
+      <section class="panel" aria-label="3D office floor">
+        <div class="panel-head"><span>Office floor</span><small>Drag to orbit · scroll to zoom · click an alien</small></div>
+        <div id="viewport">
+          <img class="fallback" src="alien-office-preview.png" alt="Static Alien Office screenshot while the 3D scene loads">
+          <div class="load-note" id="loadNote">Loading 3D scene…</div>
+          <div class="scene-hint">Work · walk · visit · report</div>
+        </div>
+      </section>
+      <aside>
+        <section class="panel">
+          <div class="panel-head"><span>Agents</span><small>5 desks</small></div>
+          <div id="roster" aria-label="Agent roster"></div>
+        </section>
+        <section class="panel details" aria-live="polite">
+          <div class="detail-title"><span id="selectedName">Zorp</span><span id="selectedState" class="detail-chip">working</span></div>
+          <div class="detail-role" id="selectedRole">Claude Code</div>
+          <div class="console"><div class="prompt">$ <span id="consoleLine">Preview only</span></div><div class="muted" id="consoleNote">No terminal process is connected in this browser simulation.</div></div>
+        </section>
+      </aside>
+    </main>
+    <p class="bottom-note">Visual simulation based on the supplied Electron project. It does not launch shell commands or connect to live agents.</p>
+  </div>
+<script type="module">
+(async () => {
+  const note = document.getElementById('loadNote');
+  try {
+    const THREE = await import('three');
+    const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+
+    const viewport = document.getElementById('viewport');
+    const fallback = document.querySelector('.fallback');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#171626');
+    scene.fog = new THREE.Fog('#171626', 20, 34);
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor('#171626');
+    viewport.prepend(renderer.domElement);
+    fallback.hidden = true;
+    note.textContent = '3D simulation · no terminals attached';
+
+    const camera = new THREE.PerspectiveCamera(38, 1, .1, 80);
+    camera.position.set(12.6, 10.7, 15.2);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, .8, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = .06;
+    controls.minDistance = 9;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * .47;
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight('#d9e4ff', '#25213a', 2.1));
+    const key = new THREE.DirectionalLight('#fff0cf', 3.1);
+    key.position.set(-5, 11, 7);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -12; key.shadow.camera.right = 12;
+    key.shadow.camera.top = 12; key.shadow.camera.bottom = -12;
+    scene.add(key);
+    const rim = new THREE.PointLight('#8f78ff', 16, 18);
+    rim.position.set(6, 5, -3); scene.add(rim);
+
+    const mat = (color, roughness=.72, extra={}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+    const floorMatA = mat('#343a55'), floorMatB = mat('#3a405c');
+    const wallMat = mat('#252b42'), trimMat = mat('#42405f');
+    const wood = mat('#8b5e3c'), woodDark = mat('#5e3b2a');
+    const monitorOff = mat('#192233', .4, { emissive:'#101826', emissiveIntensity:.4 });
+    const monitorOn = mat('#183d42', .35, { emissive:'#28d6a0', emissiveIntensity:1.25 });
+    const white = mat('#e7e9ee', .5), gold = mat('#ffe066', .4, { emissive:'#7c5e0a', emissiveIntensity:.5 });
+
+    function box(parent, w,h,d, material, x,y,z, cast=true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+      mesh.position.set(x,y,z); mesh.castShadow = cast; mesh.receiveShadow = true;
+      parent.add(mesh); return mesh;
+    }
+    function cylinder(parent, rt, rb, h, material, x,y,z, sides=8) {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,sides), material);
+      mesh.position.set(x,y,z); mesh.castShadow = true; parent.add(mesh); return mesh;
+    }
+    function labelTexture(text, color='#dcd8ee') {
+      const c=document.createElement('canvas'); c.width=512; c.height=96;
+      const ctx=c.getContext('2d'); ctx.fillStyle='#171626'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.font='700 34px ui-monospace,Consolas,monospace'; ctx.fillStyle=color; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,256,49);
+      const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({map:t,transparent:false});
+    }
+
+    // Floor tiles and a back wall establish the small open office.
+    box(scene,16,.28,10,wallMat,0,-.18,0,false);
+    const tileGeo=new THREE.BoxGeometry(.98,.035,.98);
+    for(let x=0;x<16;x++) for(let z=0;z<10;z++){
+      const tile=new THREE.Mesh(tileGeo,(x+z)%2?floorMatA:floorMatB);
+      tile.position.set(-7.5+x,-.015,-4.5+z); tile.receiveShadow=true; scene.add(tile);
+    }
+    box(scene,16,5,.28,wallMat,0,2.32,-5.03,false);
+    box(scene,16,.12,.35,trimMat,0,.15,-4.83,false);
+    // Wall sign and whiteboard.
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6,.52),labelTexture('MEMEGUEL  /  AGENT FLOOR','#a99aff'));
+    sign.position.set(0,4.15,-4.86); scene.add(sign);
+    box(scene,2.6,.9,.12,white,0,3.15,-4.78,false);
+    box(scene,.9,.035,.025,mat('#5bb0ff'),-.5,3.27,-4.7,false);
+    box(scene,1.3,.035,.025,mat('#ff6b6b'),.2,3.06,-4.7,false);
+    box(scene,.65,.035,.025,mat('#65dc94'),-.48,2.88,-4.7,false);
+
+    function station(x,z,title,color){
+      const group=new THREE.Group(); group.position.set(x,0,z); scene.add(group);
+      box(group,.92,.72,.68,mat('#c5cbd5'),0,.38,0);
+      box(group,1.02,.12,.76,trimMat,0,.78,0);
+      box(group,.56,.06,.04,mat(color,.3,{emissive:color,emissiveIntensity:.7}),0,.48,.36,false);
+      cylinder(group,.08,.11,.06,gold,0,.84,0,8);
+      const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.25),labelTexture(title,'#dcd8ee'));
+      tag.position.set(0,1.02,.1); group.add(tag);
+      return {x,z,title,group};
+    }
+    const stations=[station(-6.25,-3.7,'PRINTER','#65dc94'),station(6.25,-3.7,'COFFEE','#ffe066'),station(0,-3.66,'WHITEBOARD','#8f78ff')];
+
+    const slots=[
+      {x:0,z:1.8}, {x:-4.65,z:.25}, {x:4.65,z:.25}, {x:-2.35,z:-2.25}, {x:2.35,z:-2.25}
+    ];
+    const agents=[
+      {name:'Memeguel',role:'Orchestrator',color:'#65dc94',state:'working',boss:true},
+      {name:'Zorp',role:'Claude Code',color:'#5bb0ff',state:'working'},
+      {name:'Blip',role:'Codex',color:'#ff6b6b',state:'working'},
+      {name:'Gleep',role:'Gemini CLI',color:'#c3c9d1',state:'working'},
+      {name:'Nix',role:'Qwen',color:'#a99aff',state:'walking'}
+    ];
+    const agentMeshes=[];
+    const roster=document.getElementById('roster');
+    const selectedName=document.getElementById('selectedName');
+    const selectedRole=document.getElementById('selectedRole');
+    const selectedState=document.getElementById('selectedState');
+    const consoleLine=document.getElementById('consoleLine');
+    const consoleNote=document.getElementById('consoleNote');
+    let selected=agents[1], paused=false, tick=0;
+
+    function addDesk(slot,index){
+      const g=new THREE.Group(); g.position.set(slot.x,0,slot.z); scene.add(g);
+      for(const dx of [-.88,.88]) for(const dz of [-.34,.34]) box(g,.12,.92,.12,woodDark,dx,.48,dz);
+      box(g,2.05,.16,.94,wood,0,.99,0);
+      box(g,2.08,.06,.96,woodDark,0,.88,0);
+      const monitor=box(g,.82,.55,.10,monitorOff,0,1.48,-.2);
+      box(g,.18,.16,.14,trimMat,0,1.12,-.17);
+      box(g,.52,.06,.32,trimMat,0,1.09,-.12);
+      box(g,.44,.045,.28,mat('#afb5c0'),-.56,1.105,.08);
+      box(g,.12,.06,.12,mat('#b9c0cc'),.62,1.1,.04);
+      const name=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.22),labelTexture(agents[index].name.toUpperCase(),agents[index].color));
+      name.position.set(0,1.95,-.15); g.add(name);
+      return {group:g,monitor};
+    }
+    function alien(agent,index){
+      const root=new THREE.Group(); root.position.set(slots[index].x,0,slots[index].z+.78); root.userData.agent=agent; scene.add(root);
+      const body=new THREE.Group(); root.add(body); agent.body=body;
+      const skin=mat(agent.color,.58,{emissive:agent.color,emissiveIntensity:.08});
+      const dark=mat(new THREE.Color(agent.color).multiplyScalar(.48));
+      box(body,.5,.48,.4,skin,0,1.22,0);
+      box(body,.4,.47,.34,skin,0,.76,0);
+      box(body,.18,.34,.2,dark,-.16,.25,0); box(body,.18,.34,.2,dark,.16,.25,0);
+      agent.legs=[body.children[2],body.children[3]];
+      const armL=box(body,.14,.4,.16,skin,-.34,.76,.02); armL.rotation.z=-.18;
+      const armR=box(body,.14,.4,.16,skin,.34,.76,.02); armR.rotation.z=.18;
+      agent.arms=[armL,armR];
+      const eyeMat=mat('#10131d',.26), glint=mat('#fff4cf',.2);
+      for(const ex of [-.12,.12]){
+        const eye=new THREE.Mesh(new THREE.BoxGeometry(.09,.11,.035),eyeMat); eye.position.set(ex,1.27,.213); body.add(eye);
+        const shine=new THREE.Mesh(new THREE.BoxGeometry(.025,.03,.02),glint); shine.position.set(ex-.018,1.29,.235); body.add(shine);
+      }
+      cylinder(body,.025,.025,.24,dark,0,1.58,0,5);
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(.075,6,5),gold); tip.position.set(0,1.72,0); body.add(tip);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.57,28),new THREE.MeshBasicMaterial({color:'#ffe066',transparent:true,opacity:.9,side:THREE.DoubleSide}));
+      ring.rotation.x=-Math.PI/2; ring.position.y=.018; ring.visible=false; root.add(ring); agent.ring=ring;
+      agent.home=new THREE.Vector3(slots[index].x,0,slots[index].z+.78);
+      agent.target=agent.home.clone(); agent.timer=index*.7; agent.index=index;
+      return root;
+    }
+    const desks=slots.map(addDesk);
+    agents.forEach((agent,index)=>{
+      agent.desk=desks[index]; agent.root=alien(agent,index);
+      const row=document.createElement('button'); row.type='button'; row.className='agent-row'; row.style.setProperty('--agent-color',agent.color); row.setAttribute('aria-pressed','false');
+      row.innerHTML='<i class="agent-dot"></i><span><span class="agent-name"></span><span class="agent-role"></span></span><span class="agent-state"></span>';
+      row.querySelector('.agent-name').textContent=agent.name;
+      row.querySelector('.agent-role').textContent=agent.role;
+      row.addEventListener('click',()=>selectAgent(agent)); agent.row=row; roster.appendChild(row);
+    });
+    function selectAgent(agent){
+      selected=agent;
+      agents.forEach(a=>{a.row.setAttribute('aria-pressed',String(a===agent));a.ring.visible=a===agent;});
+      selectedName.textContent=agent.name; selectedRole.textContent=agent.role;
+      updateStatusUI();
+      consoleLine.textContent='Visual simulation';
+      consoleNote.textContent='The ZIP app connects real terminals; this web demo does not.';
+    }
+    function updateStatusUI(){
+      agents.forEach(a=>a.row.querySelector('.agent-state').textContent=a.state);
+      selectedState.textContent=selected.state;
+    }
+    selectAgent(selected);
+
+    const envelopes=[];
+    function sendReport(agent){
+      const mail=new THREE.Group();
+      const paper=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.035),mat('#f0edf7',.5));
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(.2,.025,.04),mat('#e23b4e'));
+      stripe.position.y=.035; mail.add(paper,stripe); mail.position.copy(agent.root.position); mail.position.y=1.8; scene.add(mail);
+      envelopes.push({mesh:mail,from:new THREE.Vector3(agent.root.position.x,1.8,agent.root.position.z),to:new THREE.Vector3(agents[0].root.position.x,1.8,agents[0].root.position.z),p:0});
+    }
+    function goTo(agent,target,after){agent.state='walking';agent.target=target.clone();agent.after=after;agent.timer=0;}
+    function updateAgent(agent,dt){
+      if(agent.state==='working'){
+        agent.timer+=dt;
+        if(agent.timer>5.2+agent.index*.65){agent.state='idle';agent.timer=0;if(!agent.boss)sendReport(agent);}
+      }else if(agent.state==='idle'){
+        agent.timer+=dt;
+        if(agent.timer>2.6+agent.index*.45){const station=stations[(agent.index+Math.floor(tick/5))%stations.length];agent.station=station;goTo(agent,new THREE.Vector3(station.x,0,station.z+.6),'visit');}
+      }else if(agent.state==='walking'){
+        const delta=agent.target.clone().sub(agent.root.position);delta.y=0;
+        const dist=delta.length(),step=2.05*dt;
+        if(dist<=step){agent.root.position.copy(agent.target);agent.state=agent.after==='visit'?'visiting':'working';agent.timer=0;}
+        else{delta.normalize();agent.root.position.addScaledVector(delta,step);agent.root.rotation.y=Math.atan2(delta.x,delta.z);}
+      }else if(agent.state==='visiting'){
+        agent.timer+=dt;
+        if(agent.timer>1.8)goTo(agent,agent.home,'home');
+      }
+      const walking=agent.state==='walking';
+      agent.body.position.y=walking?Math.abs(Math.sin(tick*9+agent.index))*0.1:Math.sin(tick*3+agent.index)*.025;
+      agent.arms[0].rotation.z=(walking?Math.sin(tick*9+agent.index)*.45:-.18+Math.sin(tick*13+agent.index)*.14);
+      agent.arms[1].rotation.z=(walking?-Math.sin(tick*9+agent.index)*.45:.18-Math.sin(tick*13+agent.index)*.14);
+      agent.legs[0].rotation.x=walking?Math.sin(tick*9+agent.index)*.48:0;
+      agent.legs[1].rotation.x=walking?-Math.sin(tick*9+agent.index)*.48:0;
+      agent.desk.monitor.material=agent.state==='working'?monitorOn:monitorOff;
+    }
+
+    // Nix starts walking, matching the attached office snapshot.
+    goTo(agents[4],new THREE.Vector3(stations[1].x,0,stations[1].z+.6),'visit');
+    updateStatusUI();
+
+    const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
+    renderer.domElement.addEventListener('click',event=>{
+      const rect=renderer.domElement.getBoundingClientRect();
+      pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+      pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+      raycaster.setFromCamera(pointer,camera);
+      const hit=raycaster.intersectObjects(agents.map(a=>a.root),true)[0];
+      if(hit){let node=hit.object;while(node&&!node.userData.agent)node=node.parent;if(node?.userData.agent)selectAgent(node.userData.agent);}
+    });
+
+    function resize(){
+      const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
+      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(viewport); resize();
+    let last=performance.now();
+    function animate(now){
+      requestAnimationFrame(animate);
+      const dt=Math.min(.05,(now-last)/1000);last=now;
+      if(!paused){tick+=dt;agents.forEach(a=>updateAgent(a,dt));
+        for(const m of envelopes){m.p+=dt/1.25;m.mesh.position.lerpVectors(m.from,m.to,Math.min(m.p,1));m.mesh.position.y+=Math.sin(Math.min(m.p,1)*Math.PI)*.55;}
+        for(let i=envelopes.length-1;i>=0;i--)if(envelopes[i].p>=1){scene.remove(envelopes[i].mesh);envelopes.splice(i,1);}
+        updateStatusUI();
+      }
+      controls.update();renderer.render(scene,camera);
+    }
+    document.getElementById('pauseBtn').addEventListener('click',event=>{paused=!paused;event.currentTarget.textContent=paused?'Resume':'Pause';event.currentTarget.setAttribute('aria-pressed',String(paused));});
+    document.getElementById('resetBtn').addEventListener('click',()=>{controls.reset();controls.target.set(0,.8,0);camera.position.set(12.6,10.7,15.2);controls.update();});
+    requestAnimationFrame(animate);
+  } catch (error) {
+    note.textContent='3D could not load here · showing screenshot preview';
+    console.warn('Three.js preview unavailable:', error);
+  }
+})();
+</script>
+</body>
+</html>
