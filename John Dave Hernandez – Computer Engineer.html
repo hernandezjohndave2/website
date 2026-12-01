@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>John Dave Hernandez – Computer Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eae0cf;--surface:#f5efe4;--ink:#111844;--muted:#4b5694;--line:#b9b2ba;--accent:#4b5694;--accent-ink:#eae0cf;--mark:#efbf04;
+--disp:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#eae0cf;--surface:#f5efe4;--ink:#111844;--muted:#4b5694;--line:#b9b2ba;--accent:#4b5694;--accent-ink:#eae0cf;--mark:#efbf04}}
+:root[data-theme="dark"]{--bg:#eae0cf;--surface:#f5efe4;--ink:#111844;--muted:#4b5694;--line:#b9b2ba;--accent:#4b5694;--accent-ink:#eae0cf;--mark:#efbf04}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--body)}
+a{color:inherit}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+nav{display:flex;gap:1.5rem;justify-content:flex-end;padding:1.25rem 0;font-weight:500}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--ink)}
+nav a.btn,nav a.btn:hover{background:var(--accent);color:var(--accent-ink);padding:.3rem .9rem;border-radius:.5rem}
+h1,h2,h3{font-family:var(--disp);line-height:1.08;margin:0}
+h1{font-size:clamp(2.8rem,9vw,6.2rem);font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:700;letter-spacing:-.02em;margin-bottom:1.5rem}
+h3{font-size:1.3rem;font-weight:700}
+.hero{margin-top:.5rem;padding:3rem 1.75rem 3.5rem;background:#111844;color:#eae0cf;border:1.5px solid #4b5694;border-radius:1rem}
+.hero h1{color:#efbf04}
+.hero .role{color:#7288ae}
+.hero .lead{color:#eae0cf}
+.hero .cta{background:#efbf04;color:#111844}
+.hero .cta.alt{background:transparent;color:#eae0cf;border:1.5px solid #7288ae}
+.role{font-family:var(--disp);font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:500;color:var(--accent);margin:1rem 0 1.5rem}
+.lead{max-width:40rem;color:var(--muted);margin:0 0 2rem}
+.cta{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:500;padding:.8rem 1.4rem;border-radius:.5rem;text-decoration:none}
+.cta.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-left:.5rem}
+.demo{margin-top:3rem;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:.75rem;padding:1.25rem;max-width:40rem}
+.demo p{margin:0 0 .75rem;color:var(--muted);font-size:.95rem}
+.demo label{display:block;font-weight:500;font-size:.9rem;margin-bottom:.35rem}
+.demo input{width:100%;font:1rem ui-monospace,Menlo,Consolas,monospace;padding:.6rem .75rem;border:1.5px solid var(--line);border-radius:.4rem;background:var(--bg);color:var(--ink)}
+.log{margin:.9rem 0 .5rem;padding:.8rem;border-radius:.4rem;background:var(--bg);font:.95rem/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap}
+mark{background:var(--mark);color:inherit;border-radius:.2rem;padding:0 .15rem}
+.count{font-size:.9rem;color:var(--muted)}
+section{padding:3.5rem 0;border-top:1.5px solid var(--line)}
+.job{display:grid;grid-template-columns:9rem 1fr;gap:.5rem 2rem;padding:1.5rem 0;border-bottom:1px solid var(--line)}
+.job:last-child{border-bottom:0}
+.when{font-weight:500;color:var(--muted)}
+.job h3 small{display:block;font:400 1rem var(--body);color:var(--accent);margin-top:.25rem}
+.job p{margin:.6rem 0 0;color:var(--muted);max-width:44rem}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.25rem}
+.skills div{background:var(--surface);border:1.5px solid var(--line);border-radius:.75rem;padding:1.25rem}
+.skills h3{font-size:1.1rem;margin-bottom:.75rem}
+.skills ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
+.skills li{padding:.2rem .65rem;border:1px solid var(--line);border-radius:2rem;font-size:.95rem}
+.edu{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}
+.edu p{margin:.4rem 0 0;color:var(--muted)}
+.edu .when{margin:0 0 .25rem}
+footer{padding:3rem 0 4rem;border-top:1.5px solid var(--line)}
+footer a{font-family:var(--disp);font-size:clamp(1.3rem,4vw,2.2rem);font-weight:700;word-break:break-all}
+@media (max-width:40rem){.job{grid-template-columns:1fr}.cta.alt{margin:.5rem 0 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Sections"><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="https://drive.google.com/drive/folders/1cw0CYc41DEl_GzyfzE2Zt07_gKjia4oW" class="btn" target="_blank" rel="noopener noreferrer">Certificates</a><a href="#contact">Contact</a></nav>
+
+<header class="hero">
+<h1>John Dave Hernandez</h1>
+<p class="role">Computer engineer · Systems support · Data mapping</p>
+<p class="lead">I’m a Computer Engineering graduate with more than three years of experience in technical troubleshooting, application support, and IT operations for international clients. I find the root cause, fix it, and write the guide so it stays fixed.</p>
+<a class="cta" href="#contact">Get in touch</a><a class="cta alt" href="#experience">See my work</a>
+
+<div class="demo">
+<p>One of my jobs was refactoring legacy extraction scripts with regular expressions. Edit the pattern and watch it pull ticket numbers out of a messy log.</p>
+<label for="pat">Pattern</label>
+<input id="pat" value="#(\d{4,})" spellcheck="false" autocomplete="off">
+<div class="log" id="log" aria-live="polite"></div>
+<div class="count" id="count"></div>
+</div>
+</header>
+
+<section id="experience">
+<h2>Experience</h2>
+<div class="job"><div class="when">2024 – 2026</div><div><h3>Service Desk Specialist &amp; Data Mapper<small>DCExcel – Portalink AU · Systems &amp; end-user support</small></h3>
+<p>Primary technical contact for international clients, handling incident tickets end to end in Freshdesk and AWS Connect. Ran root cause analysis on data pipeline and application errors, refactored legacy extraction scripts with regular expressions, and wrote troubleshooting guides and onboarding documents that improved first-contact resolution and system stability.</p></div></div>
+<div class="job"><div class="when">2023 – 2024</div><div><h3>Store Manager / Operations Manager<small>Toyo Cafe</small></h3>
+<p>Led a team, managed inventory and scheduling, and produced daily financial reports. Resolved complex customer issues and improved service protocols while keeping operations running in a fast-paced environment.</p></div></div>
+<div class="job"><div class="when">2023</div><div><h3>Technical Trainer &amp; Video Editor<small>Facebook Tutorial</small></h3>
+<p>Created step-by-step tutorials on Facebook platform features and troubleshooting. Turned technical workflows into clear visual guides and handled the full edit: screen recordings, annotations, and pacing.</p></div></div>
+<div class="job"><div class="when">2022 – 2023</div><div><h3>Working Student: Crew, Barista &amp; Social Media Manager<small>MAJA Cafe and Doughnuts</small></h3>
+<p>Completed my Computer Engineering degree while running the cafe’s Instagram and TikTok, with short-form video that raised brand visibility and foot traffic, and serving customers during peak hours.</p></div></div>
+</section>
+
+<section id="skills">
+<h2>Skills</h2>
+<div class="skills">
+<div><h3>Languages</h3><ul><li>Python</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>C++</li><li>Regular expressions</li></ul></div>
+<div><h3>Tools &amp; platforms</h3><ul><li>React JS</li><li>Visual Basic</li><li>AWS</li><li>JIRA</li><li>Freshdesk</li></ul></div>
+<div><h3>Engineering &amp; design</h3><ul><li>Web development</li><li>Front-end</li><li>Back-end</li><li>UI/UX design</li><li>Gadget repair</li></ul></div>
+<div><h3>Working style</h3><ul><li>Operational efficiency</li><li>Multitasking</li><li>Content strategy</li></ul></div>
+</div>
+</section>
+
+<section id="education">
+<h2>Education</h2>
+<div class="edu">
+<div><p class="when">2019 – 2023</p><h3>Bachelor’s Degree in Computer Engineering</h3><p>Polytechnic University of the Philippines – Biñan Campus. Hardware and software integration, system architecture, and network configuration.</p></div>
+<div><p class="when">2017 – 2019</p><h3>NC II Computer Programming</h3><p>Biñan City Senior High School – San Antonio Campus. Software logic, coding standards, and turning business requirements into program specifications.</p></div>
+</div>
+</section>
+
+<footer id="contact">
+<h2>Let’s work together</h2>
+<p>Open to systems support, application support, and engineering roles.</p>
+<a href="mailto:hdave6648@gmail.com">hdave6648@gmail.com</a>
+<a href="tel:+639813050913" style="display:block;margin-top:.5rem">+63 981 305 0913</a>
+</footer>
+</div>
+
+<script>
+(function(){
+var text="Ticket #48213 reopened by the customer.\nRef #50177 linked to #48213 in Freshdesk.\nCall 3 (id 77) is unrelated.";
+var pat=document.getElementById("pat"),log=document.getElementById("log"),count=document.getElementById("count");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function run(){
+ var re;
+ try{re=new RegExp(pat.value,"g")}catch(e){log.textContent=text;count.textContent="That pattern isn’t valid yet. Keep typing.";return}
+ var out="",last=0,n=0,m;
+ if(!pat.value){log.textContent=text;count.textContent="Type a pattern to start.";return}
+ while((m=re.exec(text))!==null&&n<200){
+  if(m[0]===""){re.lastIndex++;continue}
+  out+=esc(text.slice(last,m.index))+"<mark>"+esc(m[0])+"</mark>";last=m.index+m[0].length;n++;
+ }
+ log.innerHTML=out+esc(text.slice(last));
+ count.textContent=n+(n===1?" match":" matches");
+}
+pat.addEventListener("input",run);run();
+})();
+</script>
+</body>
+</html>
